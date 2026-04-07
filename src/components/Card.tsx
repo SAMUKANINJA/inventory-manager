@@ -6,55 +6,139 @@ import {
   TouchableOpacity,
   TouchableOpacityProps,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Product } from '../types';
+import { colors, typography, padding, borderRadius, shadows } from '../theme';
 
 interface CardProps extends TouchableOpacityProps {
   product: Product;
   onPress?: () => void;
+  variant?: 'list' | 'grid';
 }
 
 /**
  * Reusable Product Card Component
  */
-export const Card: React.FC<CardProps> = ({ product, onPress, ...props }) => {
+export const Card: React.FC<CardProps> = ({ product, onPress, variant = 'list', ...props }) => {
   const inStock = product.quantidade > 0;
+  const isLowStock = product.quantidade > 0 && product.quantidade < 5;
+
+  if (variant === 'grid') {
+    return (
+      <TouchableOpacity
+        style={styles.cardGrid}
+        onPress={onPress}
+        activeOpacity={0.85}
+        {...props}
+      >
+        <View
+          style={[
+            styles.gridHeader,
+            !inStock && styles.gridHeaderOutOfStock,
+          ]}
+        >
+          <Text style={styles.gridName} numberOfLines={2}>
+            {product.name}
+          </Text>
+        </View>
+
+        <View style={styles.gridContent}>
+          <Text style={styles.gridCategory} numberOfLines={1}>
+            {product.categoria}
+          </Text>
+          <Text style={styles.gridPrice}>R$ {product.preco.toFixed(2)}</Text>
+          <View style={styles.gridQuantity}>
+            <Ionicons
+              name={
+                isLowStock
+                  ? 'alert-circle'
+                  : inStock
+                  ? 'checkmark-circle'
+                  : 'close-circle'
+              }
+              size={14}
+              color={
+                isLowStock
+                  ? colors.warning
+                  : inStock
+                  ? colors.success
+                  : colors.error
+              }
+            />
+            <Text
+              style={[
+                styles.gridQuantityText,
+                isLowStock && styles.gridQuantityTextLowStock,
+                !inStock && styles.gridQuantityTextOutOfStock,
+              ]}
+            >
+              {product.quantidade}
+            </Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  }
 
   return (
     <TouchableOpacity
       style={styles.card}
       onPress={onPress}
-      activeOpacity={0.7}
+      activeOpacity={0.85}
       {...props}
     >
       <View style={styles.header}>
         <View style={styles.titleContainer}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={2}>
             {product.name}
           </Text>
-          <Text style={styles.category}>{product.categoria}</Text>
+          <View style={styles.categoryWrapper}>
+            <Ionicons name="pricetag" size={12} color={colors.textTertiary} />
+            <Text style={styles.category}>{product.categoria}</Text>
+          </View>
         </View>
         <View
           style={[
             styles.badge,
-            inStock ? styles.badgeInStock : styles.badgeOutOfStock,
+            inStock && !isLowStock && styles.badgeInStock,
+            isLowStock && styles.badgeLowStock,
+            !inStock && styles.badgeOutOfStock,
           ]}
         >
+          <Ionicons
+            name={inStock ? 'checkmark-circle' : 'close-circle'}
+            size={14}
+            color={isLowStock ? colors.warning : (inStock ? colors.success : colors.error)}
+            style={styles.badgeIcon}
+          />
           <Text
             style={[
               styles.badgeText,
-              inStock ? styles.badgeTextInStock : styles.badgeTextOutOfStock,
+              inStock && !isLowStock && styles.badgeTextInStock,
+              isLowStock && styles.badgeTextLowStock,
+              !inStock && styles.badgeTextOutOfStock,
             ]}
+            numberOfLines={1}
           >
-            {inStock ? 'Em estoque' : 'Fora de estoque'}
+            {isLowStock ? 'Baixo estoque' : (inStock ? 'Em estoque' : 'Fora de estoque')}
           </Text>
         </View>
       </View>
 
+      <View style={styles.divider} />
+
       <View style={styles.footer}>
-        <Text style={styles.price}>R$ {product.preco.toFixed(2)}</Text>
-        <Text style={styles.quantity}>
-          {product.quantidade} {product.quantidade === 1 ? 'unidade' : 'unidades'}
-        </Text>
+        <View style={styles.priceSection}>
+          <Text style={styles.priceLabel}>Preço</Text>
+          <Text style={styles.price}>R$ {product.preco.toFixed(2)}</Text>
+        </View>
+        <View style={styles.dividerVertical} />
+        <View style={styles.quantitySection}>
+          <Text style={styles.quantityLabel}>Quantidade</Text>
+          <Text style={styles.quantity}>
+            {product.quantidade}
+          </Text>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -62,81 +146,172 @@ export const Card: React.FC<CardProps> = ({ product, onPress, ...props }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginHorizontal: 16,
-    marginVertical: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    padding: padding.lg,
+    marginHorizontal: padding.lg,
+    marginVertical: padding.sm,
+    ...shadows.md,
+  },
+  cardGrid: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    overflow: 'hidden',
+    ...shadows.md,
+    flex: 1,
+    marginBottom: padding.lg,
+  },
+  gridHeader: {
+    backgroundColor: colors.primary,
+    paddingVertical: padding.lg,
+    paddingHorizontal: padding.base,
+    minHeight: 80,
+    justifyContent: 'center',
+  },
+  gridHeaderOutOfStock: {
+    backgroundColor: colors.gray300,
+  },
+  gridName: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: '700',
+    color: colors.white,
+  },
+  gridContent: {
+    padding: padding.base,
+    gap: padding.sm,
+  },
+  gridCategory: {
+    fontSize: typography.fontSize.xs,
+    color: colors.textTertiary,
+    fontWeight: '500',
+  },
+  gridPrice: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: '700',
+    color: colors.primary,
+    marginVertical: padding.sm,
+  },
+  gridQuantity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  gridQuantityText: {
+    fontSize: typography.fontSize.xs,
+    color: colors.success,
+    fontWeight: '600',
+  },
+  gridQuantityTextLowStock: {
+    color: colors.warning,
+  },
+  gridQuantityTextOutOfStock: {
+    color: colors.error,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 12,
+    marginBottom: padding.lg,
   },
   titleContainer: {
     flex: 1,
-    marginRight: 12,
+    marginRight: padding.base,
   },
   name: {
-    fontSize: 16,
+    fontSize: typography.fontSize.lg,
     fontWeight: '700',
-    color: '#333',
-    marginBottom: 4,
+    color: colors.textPrimary,
+    marginBottom: padding.sm,
+  },
+  categoryWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   category: {
-    fontSize: 12,
-    color: '#666',
+    fontSize: typography.fontSize.xs,
+    color: colors.textTertiary,
     fontWeight: '500',
   },
   badge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: padding.sm,
+    paddingVertical: padding.sm,
+    borderRadius: borderRadius.full,
+    gap: 4,
+    minWidth: 120,
+  },
+  badgeIcon: {
+    marginRight: 2,
   },
   badgeInStock: {
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.successLight,
+  },
+  badgeLowStock: {
+    backgroundColor: colors.warningLight,
   },
   badgeOutOfStock: {
-    backgroundColor: '#FFEBEE',
+    backgroundColor: colors.errorLight,
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: typography.fontSize.xs,
     fontWeight: '600',
+    flex: 1,
   },
   badgeTextInStock: {
-    color: '#2E7D32',
+    color: colors.success,
+  },
+  badgeTextLowStock: {
+    color: colors.warning,
   },
   badgeTextOutOfStock: {
-    color: '#C62828',
+    color: colors.error,
   },
-  description: {
-    fontSize: 13,
-    color: '#666',
-    marginBottom: 12,
-    lineHeight: 18,
+  divider: {
+    height: 1,
+    backgroundColor: colors.divider,
+    marginBottom: padding.base,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#eee',
+  },
+  priceSection: {
+    flex: 1,
+  },
+  quantitySection: {
+    flex: 1,
+  },
+  priceLabel: {
+    fontSize: typography.fontSize.xs,
+    color: colors.textTertiary,
+    fontWeight: '600',
+    marginBottom: 4,
   },
   price: {
-    fontSize: 16,
+    fontSize: typography.fontSize.lg,
     fontWeight: '700',
-    color: '#007AFF',
+    color: colors.primary,
+  },
+  quantityLabel: {
+    fontSize: typography.fontSize.xs,
+    color: colors.textTertiary,
+    fontWeight: '600',
+    marginBottom: 4,
+    textAlign: 'right',
   },
   quantity: {
-    fontSize: 12,
-    color: '#999',
-    fontWeight: '500',
+    fontSize: typography.fontSize.lg,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    textAlign: 'right',
+  },
+  dividerVertical: {
+    width: 1,
+    height: 40,
+    backgroundColor: colors.divider,
+    marginHorizontal: padding.base,
   },
 });

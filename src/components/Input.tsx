@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   TextInput,
   View,
@@ -6,11 +6,13 @@ import {
   StyleSheet,
   TextInputProps,
 } from 'react-native';
+import { colors, typography, padding, borderRadius, shadows } from '../theme';
 
 interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
   containerStyle?: any;
+  helperText?: string;
 }
 
 /**
@@ -20,49 +22,82 @@ export const Input: React.FC<InputProps> = ({
   label,
   error,
   containerStyle,
+  helperText,
   ...props
 }) => {
+  const [isFocused, setIsFocused] = useState(false);
+
   return (
     <View style={[styles.container, containerStyle]}>
       {label && <Text style={styles.label}>{label}</Text>}
-      <TextInput
-        style={[styles.input, error && styles.inputError]}
-        placeholderTextColor="#999"
-        {...props}
-      />
+      <View
+        style={[
+          styles.inputWrapper,
+          isFocused && styles.inputWrapperFocused,
+          error && styles.inputWrapperError,
+        ]}
+      >
+        <TextInput
+          style={styles.input}
+          placeholderTextColor={colors.textTertiary}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          selectionColor={colors.primary}
+          {...props}
+        />
+      </View>
       {error && <Text style={styles.errorText}>{error}</Text>}
+      {helperText && !error && <Text style={styles.helperText}>{helperText}</Text>}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 16,
+    marginBottom: padding.lg,
   },
   label: {
-    fontSize: 14,
+    fontSize: typography.fontSize.sm,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    color: colors.textPrimary,
+    marginBottom: padding.sm,
+  },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.gray300,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: padding.base,
+    backgroundColor: colors.white,
+    ...shadows.sm,
+  },
+  inputWrapperFocused: {
+    borderColor: colors.primary,
+    borderWidth: 2,
+    ...shadows.md,
+  },
+  inputWrapperError: {
+    borderColor: colors.error,
+    backgroundColor: colors.errorLight,
   },
   input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: '#333',
-    backgroundColor: '#fff',
-  },
-  inputError: {
-    borderColor: '#ff4444',
-    backgroundColor: '#fff5f5',
+    flex: 1,
+    paddingVertical: padding.base,
+    fontSize: typography.fontSize.base,
+    color: colors.textPrimary,
+    fontWeight: '500',
   },
   errorText: {
-    color: '#ff4444',
-    fontSize: 12,
-    marginTop: 4,
-    fontWeight: '500',
+    color: colors.error,
+    fontSize: typography.fontSize.xs,
+    marginTop: padding.sm,
+    fontWeight: '600',
+  },
+  helperText: {
+    color: colors.textTertiary,
+    fontSize: typography.fontSize.xs,
+    marginTop: padding.sm,
+    fontWeight: '400',
   },
 });

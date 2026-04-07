@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   TextInput,
@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { colors, typography, padding, borderRadius, shadows } from '../theme';
 
 interface SearchBarProps {
   placeholder?: string;
@@ -18,28 +19,39 @@ interface SearchBarProps {
  * SearchBar Component - Search by name, price, or category
  */
 export const SearchBar: React.FC<SearchBarProps> = ({
-  placeholder = 'Buscar por nome, preço ou categoria...',
+  placeholder = 'Buscar produtos...',
   value,
   onChangeText,
   onClear,
 }) => {
+  const [isFocused, setIsFocused] = useState(false);
+
   return (
     <View style={styles.container}>
-      <View style={styles.searchInputContainer}>
-        <Ionicons name="search" size={18} color="#999" style={styles.searchIcon} />
+      <View style={[styles.searchInputContainer, isFocused && styles.searchInputContainerFocused]}>
+        <Ionicons
+          name="search"
+          size={18}
+          color={isFocused ? colors.primary : colors.textTertiary}
+          style={styles.searchIcon}
+        />
         <TextInput
           style={styles.searchInput}
           placeholder={placeholder}
-          placeholderTextColor="#999"
+          placeholderTextColor={colors.textTertiary}
           value={value}
           onChangeText={onChangeText}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          selectionColor={colors.primary}
         />
         {value.length > 0 && (
           <TouchableOpacity
             style={styles.clearButton}
             onPress={onClear}
+            activeOpacity={0.7}
           >
-            <Ionicons name="close-circle" size={20} color="#999" />
+            <Ionicons name="close-circle-sharp" size={18} color={colors.primary} />
           </TouchableOpacity>
         )}
       </View>
@@ -49,31 +61,37 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#fff',
+    paddingHorizontal: padding.lg,
+    paddingVertical: padding.base,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   searchInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
-    paddingHorizontal: 12,
+    backgroundColor: colors.gray100,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: padding.base,
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: colors.gray200,
+    ...shadows.sm,
+  },
+  searchInputContainerFocused: {
+    borderColor: colors.primary,
+    backgroundColor: colors.white,
+    ...shadows.md,
   },
   searchIcon: {
-    marginRight: 8,
+    marginRight: padding.sm,
   },
   searchInput: {
     flex: 1,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: '#333',
+    paddingVertical: padding.base,
+    fontSize: typography.fontSize.base,
+    color: colors.textPrimary,
   },
   clearButton: {
-    padding: 8,
+    padding: padding.sm,
   },
 });

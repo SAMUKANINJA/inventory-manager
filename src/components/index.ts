@@ -3,3 +3,7 @@ export { Button } from './Button';
 export { Card } from './Card';
 export { SearchBar } from './SearchBar';
 export { DateFilter } from './DateFilter';
+export { ConfirmModal } from './ConfirmModal';
+export { SuccessModal } from './SuccessModal';
+export { BottomTabBar } from './BottomTabBar';
+export { CategoryChips } from './CategoryChips';

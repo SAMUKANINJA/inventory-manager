@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { colors, typography, padding, borderRadius, shadows } from '../theme';
 
 interface DateRange {
   startDate: Date | null;
@@ -107,11 +108,12 @@ export const DateFilter: React.FC<DateFilterProps> = ({
         <TouchableOpacity
           style={[styles.filterButton, isFiltered && styles.filterButtonActive]}
           onPress={() => setModalVisible(true)}
+          activeOpacity={0.7}
         >
           <Ionicons
             name="calendar"
             size={18}
-            color={isFiltered ? '#007AFF' : '#666'}
+            color={isFiltered ? colors.primary : colors.textSecondary}
             style={styles.filterIcon}
           />
           <Text style={[styles.filterText, isFiltered && styles.filterTextActive]}>
@@ -129,8 +131,8 @@ export const DateFilter: React.FC<DateFilterProps> = ({
         <SafeAreaView style={styles.modal}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Filtrar por Data</Text>
-            <TouchableOpacity onPress={() => setModalVisible(false)}>
-              <Ionicons name="close" size={28} color="#007AFF" />
+            <TouchableOpacity onPress={() => setModalVisible(false)} activeOpacity={0.7}>
+              <Ionicons name="close" size={28} color={colors.primary} />
             </TouchableOpacity>
           </View>
 
@@ -141,7 +143,7 @@ export const DateFilter: React.FC<DateFilterProps> = ({
                 <Ionicons
                   name="calendar-outline"
                   size={20}
-                  color="#007AFF"
+                  color={colors.primary}
                   style={styles.dateIcon}
                 />
                 <TextInputDate
@@ -163,7 +165,7 @@ export const DateFilter: React.FC<DateFilterProps> = ({
                 <Ionicons
                   name="calendar-outline"
                   size={20}
-                  color="#007AFF"
+                  color={colors.primary}
                   style={styles.dateIcon}
                 />
                 <TextInputDate
@@ -183,6 +185,7 @@ export const DateFilter: React.FC<DateFilterProps> = ({
               <TouchableOpacity
                 style={styles.applyButton}
                 onPress={handleApplyFilter}
+                activeOpacity={0.8}
               >
                 <Text style={styles.applyButtonText}>Aplicar Filtro</Text>
               </TouchableOpacity>
@@ -190,6 +193,7 @@ export const DateFilter: React.FC<DateFilterProps> = ({
               <TouchableOpacity
                 style={styles.clearFilterButton}
                 onPress={handleClear}
+                activeOpacity={0.8}
               >
                 <Text style={styles.clearFilterButtonText}>Limpar Filtro</Text>
               </TouchableOpacity>
@@ -229,129 +233,132 @@ const TextInputDate: React.FC<{
     <TextInput
       style={styles.dateInput}
       placeholder={placeholder}
-      placeholderTextColor="#ccc"
+      placeholderTextColor={colors.textTertiary}
       value={value}
       onChangeText={handleChange}
       keyboardType="number-pad"
       maxLength={10}
+      selectionColor={colors.primary}
     />
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: '#fff',
+    paddingHorizontal: padding.lg,
+    paddingVertical: padding.sm,
+    backgroundColor: colors.surface,
   },
   filterButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
+    paddingHorizontal: padding.base,
+    paddingVertical: padding.base,
+    backgroundColor: colors.gray100,
+    borderRadius: borderRadius.md,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.gray300,
   },
   filterButtonActive: {
-    backgroundColor: '#E3F2FD',
-    borderColor: '#007AFF',
+    backgroundColor: colors.primaryLight,
+    borderColor: colors.primary,
   },
   filterIcon: {
-    marginRight: 8,
+    marginRight: padding.sm,
   },
   filterText: {
-    fontSize: 14,
-    color: '#333',
+    fontSize: typography.fontSize.sm,
+    color: colors.textPrimary,
     fontWeight: '500',
   },
   filterTextActive: {
-    color: '#007AFF',
+    color: colors.primary,
   },
   modal: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: '#fff',
+    paddingHorizontal: padding.lg,
+    paddingVertical: padding.lg,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: typography.fontSize.lg,
     fontWeight: '700',
-    color: '#333',
+    color: colors.textPrimary,
   },
   modalContent: {
     flex: 1,
-    padding: 16,
+    padding: padding.lg,
   },
   dateInputGroup: {
-    marginBottom: 24,
+    marginBottom: padding.xl,
   },
   label: {
-    fontSize: 14,
+    fontSize: typography.fontSize.sm,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    color: colors.textPrimary,
+    marginBottom: padding.sm,
   },
   dateInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    paddingHorizontal: 12,
+    backgroundColor: colors.gray100,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: padding.base,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.gray300,
+    ...shadows.sm,
   },
   dateIcon: {
-    marginRight: 8,
+    marginRight: padding.sm,
   },
   dateInput: {
     flex: 1,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: '#333',
+    paddingVertical: padding.base,
+    fontSize: typography.fontSize.base,
+    color: colors.textPrimary,
     fontWeight: '500',
   },
   datePreview: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 4,
+    fontSize: typography.fontSize.xs,
+    color: colors.textSecondary,
+    marginTop: padding.sm,
     fontStyle: 'italic',
   },
   buttonGroup: {
     marginTop: 'auto',
-    gap: 12,
+    gap: padding.base,
   },
   applyButton: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 14,
-    borderRadius: 8,
+    backgroundColor: colors.primary,
+    paddingVertical: padding.lg,
+    borderRadius: borderRadius.md,
     alignItems: 'center',
+    ...shadows.md,
   },
   applyButtonText: {
-    color: '#fff',
-    fontSize: 16,
+    color: colors.white,
+    fontSize: typography.fontSize.base,
     fontWeight: '600',
   },
   clearFilterButton: {
-    backgroundColor: '#fff',
-    paddingVertical: 14,
-    borderRadius: 8,
+    backgroundColor: colors.white,
+    paddingVertical: padding.lg,
+    borderRadius: borderRadius.md,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.gray300,
   },
   clearFilterButtonText: {
-    color: '#007AFF',
-    fontSize: 16,
+    color: colors.primary,
+    fontSize: typography.fontSize.base,
     fontWeight: '600',
   },
 });

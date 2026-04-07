@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//d/DEV/APP-PRODUTOS/inventory-manager/**)",
+      "Bash(npm run:*)",
+      "Read(//tmp/**)",
+      "Bash(npx tsc:*)"
+    ]
+  }
+}

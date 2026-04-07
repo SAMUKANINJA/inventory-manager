@@ -7,6 +7,7 @@ import {
   ProductFormScreen,
 } from '../screens';
 import { RootStackParamList } from '../types';
+import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -19,7 +20,7 @@ export const RootNavigator: React.FC = () => {
       <Stack.Navigator
         screenOptions={{
           headerShown: true,
-          headerTintColor: '#007AFF',
+          headerTintColor: colors.primary,
           headerTitleStyle: {
             fontWeight: '600',
             fontSize: 18,
@@ -30,7 +31,7 @@ export const RootNavigator: React.FC = () => {
           name="ProductsList"
           component={ProductsListScreen}
           options={{
-            headerShown: false, // Custom header in the screen itself
+            headerShown: false,
             title: 'Produtos',
           }}
         />
@@ -38,24 +39,24 @@ export const RootNavigator: React.FC = () => {
           name="ProductDetails"
           component={ProductDetailsScreen}
           options={{
+            headerShown: false,
             title: 'Detalhes do Produto',
-            headerBackTitle: 'Voltar',
           }}
         />
         <Stack.Screen
           name="CreateProduct"
           component={ProductFormScreen}
           options={{
+            headerShown: false,
             title: 'Novo Produto',
-            headerBackTitle: 'Cancelar',
           }}
         />
         <Stack.Screen
           name="EditProduct"
           component={ProductFormScreen}
           options={{
+            headerShown: false,
             title: 'Editar Produto',
-            headerBackTitle: 'Cancelar',
           }}
         />
       </Stack.Navigator>

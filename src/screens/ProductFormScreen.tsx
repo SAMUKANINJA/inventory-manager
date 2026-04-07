@@ -5,18 +5,20 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  Alert,
+  TouchableOpacity,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import {
   useCreateProduct,
   useUpdateProduct,
   useProductById,
 } from '../hooks/useProducts';
-import { Input, Button } from '../components';
+import { Input, Button, SuccessModal } from '../components';
 import { RootStackParamList, ProductFormData, ValidationErrors } from '../types';
+import { colors, typography, padding, borderRadius, shadows } from '../theme';
 
 type ProductFormScreenProps = {
   navigation: NativeStackNavigationProp<
@@ -33,6 +35,7 @@ export const ProductFormScreen: React.FC<ProductFormScreenProps> = ({
   navigation,
   route,
 }) => {
+  const insets = useSafeAreaInsets();
   const isEditMode = route.name === 'EditProduct';
   const productId = isEditMode ? (route.params as any)?.productId : undefined;
 
@@ -47,6 +50,8 @@ export const ProductFormScreen: React.FC<ProductFormScreenProps> = ({
   });
 
   const [errors, setErrors] = useState<ValidationErrors>({});
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct();
 
@@ -115,26 +120,25 @@ export const ProductFormScreen: React.FC<ProductFormScreenProps> = ({
           id: productId,
           data: formData,
         });
-        Alert.alert('Sucesso', 'Produto atualizado com sucesso', [
-          {
-            text: 'OK',
-            onPress: () => navigation.goBack(),
-          },
-        ]);
+        setSuccessMessage('Produto atualizado com sucesso');
+        setShowSuccessModal(true);
       } else {
         await createMutation.mutateAsync(formData);
-        Alert.alert('Sucesso', 'Produto criado com sucesso', [
-          {
-            text: 'OK',
-            onPress: () => navigation.navigate('ProductsList'),
-          },
-        ]);
+        setSuccessMessage('Produto criado com sucesso');
+        setShowSuccessModal(true);
       }
     } catch {
-      Alert.alert(
-        'Erro',
-        'Falha ao salvar produto. Tente novamente.'
-      );
+      setSuccessMessage('Falha ao salvar produto. Tente novamente.');
+      setShowSuccessModal(true);
+    }
+  };
+
+  const handleSuccessModalClose = () => {
+    setShowSuccessModal(false);
+    if (isEditMode) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('ProductsList');
     }
   };
 
@@ -149,17 +153,27 @@ export const ProductFormScreen: React.FC<ProductFormScreenProps> = ({
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <Text style={styles.title}>
-            {isEditMode ? 'Editar Produto' : 'Novo Produto'}
-          </Text>
-          <Text style={styles.subtitle}>
-            {isEditMode
-              ? 'Atualize as informações do produto'
-              : 'Preencha os dados do novo produto'}
-          </Text>
+        <View style={[styles.header, { paddingTop: insets.top + padding.lg, paddingLeft: insets.left + padding.lg, paddingRight: insets.right + padding.lg }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.7}
+            style={styles.backButton}
+          >
+            <Ionicons name="chevron-back" size={24} color={colors.white} />
+          </TouchableOpacity>
+
+          <View style={styles.headerContent}>
+            <Text style={styles.title}>
+              {isEditMode ? 'Editar Produto' : 'Novo Produto'}
+            </Text>
+            <Text style={styles.subtitle}>
+              {isEditMode
+                ? 'Atualize as informações do produto'
+                : 'Preencha os dados do novo produto'}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.formContainer}>
@@ -204,7 +218,7 @@ export const ProductFormScreen: React.FC<ProductFormScreenProps> = ({
 
         <View style={styles.actionsContainer}>
           <Button
-            title={isEditMode ? 'Atualizar' : 'Criar Produto'}
+            title={isEditMode ? 'Atualizar Produto' : 'Criar Produto'}
             onPress={handleSubmit}
             isLoading={isSubmitting}
             disabled={isSubmitting}
@@ -219,6 +233,13 @@ export const ProductFormScreen: React.FC<ProductFormScreenProps> = ({
           />
         </View>
       </ScrollView>
+
+      <SuccessModal
+        visible={showSuccessModal}
+        title="Sucesso"
+        message={successMessage}
+        onPress={handleSuccessModalClose}
+      />
     </SafeAreaView>
   );
 };
@@ -226,49 +247,64 @@ export const ProductFormScreen: React.FC<ProductFormScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   scrollView: {
     flex: 1,
   },
   header: {
-    backgroundColor: '#fff',
-    paddingHorizontal: 16,
-    paddingVertical: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    backgroundColor: colors.primary,
+    paddingBottom: padding.xl,
+    borderBottomLeftRadius: borderRadius.xl,
+    borderBottomRightRadius: borderRadius.xl,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: padding.base,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: borderRadius.full,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: padding.sm,
+  },
+  headerContent: {
+    flex: 1,
   },
   title: {
-    fontSize: 24,
+    fontSize: typography.fontSize.lg,
     fontWeight: '700',
-    color: '#333',
-    marginBottom: 8,
+    color: colors.white,
+    marginBottom: padding.sm,
   },
   subtitle: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: typography.fontSize.sm,
+    color: 'rgba(255,255,255,0.8)',
     fontWeight: '400',
   },
   formContainer: {
-    backgroundColor: '#fff',
-    marginHorizontal: 16,
-    marginVertical: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 20,
-    borderRadius: 12,
+    backgroundColor: colors.white,
+    marginHorizontal: padding.lg,
+    marginVertical: padding.xl,
+    paddingHorizontal: padding.lg,
+    paddingVertical: padding.xl,
+    borderRadius: borderRadius.lg,
+    ...shadows.md,
   },
   actionsContainer: {
     flexDirection: 'row',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 20,
-    marginBottom: 20,
+    gap: padding.base,
+    paddingHorizontal: padding.lg,
+    paddingVertical: padding.xl,
+    marginBottom: padding.xl,
   },
   submitButton: {
     flex: 1,

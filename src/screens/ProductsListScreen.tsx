@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   FlatList,
@@ -10,9 +10,11 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { useProducts } from '../hooks/useProducts';
 import { Card, Button, SearchBar, DateFilter } from '../components';
 import { RootStackParamList, Product } from '../types';
+import { colors, typography, padding, borderRadius } from '../theme';
 
 type ProductsListScreenProps = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'ProductsList'>;
@@ -33,6 +35,7 @@ export const ProductsListScreen: React.FC<ProductsListScreenProps> = ({
     startDate: null as Date | null,
     endDate: null as Date | null,
   });
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -48,51 +51,52 @@ export const ProductsListScreen: React.FC<ProductsListScreenProps> = ({
   };
 
   /**
-   * Filtra produtos por busca (nome, categoria, preço) e data
+   * Filtra produtos por busca e data
    */
-  const filteredProducts = (products || []).filter((product) => {
-    // Filtro de busca
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
+  const filteredProducts = useMemo(() => {
+    return (products || []).filter((product) => {
+      // Filtro de busca
+      if (searchQuery.trim()) {
+        const query = searchQuery.toLowerCase();
+        const name = (product.name || '').toString().toLowerCase();
+        const categoria = (product.categoria || '').toString().toLowerCase();
+        const preco = (product.preco || 0).toString();
 
-      // Validar e converter campos para string com fallback
-      const name = (product.name || '').toString().toLowerCase();
-      const categoria = (product.categoria || '').toString().toLowerCase();
-      const preco = (product.preco || 0).toString();
+        const matchesSearch =
+          name.includes(query) ||
+          categoria.includes(query) ||
+          preco.includes(query);
 
-      const matchesSearch =
-        name.includes(query) ||
-        categoria.includes(query) ||
-        preco.includes(query);
-
-      if (!matchesSearch) return false;
-    }
-
-    // Filtro de data
-    if (dateRange.startDate || dateRange.endDate) {
-      if (!product.createdAt) return false; // Ignorar se não tiver data
-
-      const productDate = new Date(product.createdAt);
-
-      if (dateRange.startDate && productDate < dateRange.startDate) {
-        return false;
+        if (!matchesSearch) return false;
       }
 
-      if (dateRange.endDate) {
-        const endDate = new Date(dateRange.endDate);
-        endDate.setHours(23, 59, 59, 999); // Incluir todo o dia final
-        if (productDate > endDate) {
+      // Filtro de data
+      if (dateRange.startDate || dateRange.endDate) {
+        if (!product.createdAt) return false;
+
+        const productDate = new Date(product.createdAt);
+
+        if (dateRange.startDate && productDate < dateRange.startDate) {
           return false;
         }
-      }
-    }
 
-    return true;
-  });
+        if (dateRange.endDate) {
+          const endDate = new Date(dateRange.endDate);
+          endDate.setHours(23, 59, 59, 999);
+          if (productDate > endDate) {
+            return false;
+          }
+        }
+      }
+
+      return true;
+    });
+  }, [products, searchQuery, dateRange]);
 
   const renderProduct = ({ item }: { item: Product }) => (
     <Card
       product={item}
+      variant={viewMode}
       onPress={() => handleProductPress(item.id)}
     />
   );
@@ -138,23 +142,45 @@ export const ProductsListScreen: React.FC<ProductsListScreenProps> = ({
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
+      {/* Header */}
       <View
         style={[
           styles.header,
           {
-            paddingTop: insets.top + 12,
-            paddingRight: insets.right + 16,
-            paddingLeft: insets.left + 16,
+            paddingTop: insets.top + padding.base,
+            paddingRight: insets.right + padding.lg,
+            paddingLeft: insets.left + padding.lg,
           },
         ]}
       >
-        <Text style={styles.title}>Inventário</Text>
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => navigation.navigate('CreateProduct')}
-        >
-          <Text style={styles.addButtonText}>+</Text>
-        </TouchableOpacity>
+        <View style={styles.headerContent}>
+          <View style={styles.headerLeft}>
+            <Text style={styles.title}>Inventário</Text>
+            <Text style={styles.subtitle}>
+              {filteredProducts.length} {filteredProducts.length === 1 ? 'produto' : 'produtos'}
+            </Text>
+          </View>
+          <View style={styles.headerRight}>
+            <TouchableOpacity
+              style={styles.viewToggle}
+              onPress={() => setViewMode(viewMode === 'list' ? 'grid' : 'list')}
+              activeOpacity={0.7}
+            >
+              <Ionicons
+                name={viewMode === 'list' ? 'grid' : 'list'}
+                size={20}
+                color={colors.white}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.addButton}
+              onPress={() => navigation.navigate('CreateProduct')}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="add" size={24} color={colors.white} />
+            </TouchableOpacity>
+          </View>
+        </View>
       </View>
 
       <SearchBar
@@ -163,6 +189,7 @@ export const ProductsListScreen: React.FC<ProductsListScreenProps> = ({
         onClear={() => setSearchQuery('')}
       />
 
+
       <DateFilter
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
@@ -170,20 +197,25 @@ export const ProductsListScreen: React.FC<ProductsListScreenProps> = ({
       />
 
       <FlatList
+        key={viewMode}
         data={filteredProducts}
         renderItem={renderProduct}
         keyExtractor={(item) => item.id}
+        numColumns={viewMode === 'grid' ? 2 : 1}
+        columnWrapperStyle={viewMode === 'grid' ? styles.gridWrapper : undefined}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            colors={['#007AFF']}
+            colors={[colors.primary]}
+            progressBackgroundColor={colors.white}
           />
         }
         ListEmptyComponent={renderEmptyState}
         contentContainerStyle={
-          !filteredProducts?.length ? { flex: 1, justifyContent: 'center' } : undefined
+          !filteredProducts?.length ? { flex: 1, justifyContent: 'center' } : styles.listContent
         }
+        scrollIndicatorInsets={{ right: 1 }}
       />
     </SafeAreaView>
   );
@@ -192,65 +224,84 @@ export const ProductsListScreen: React.FC<ProductsListScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   header: {
+    paddingBottom: padding.lg,
+    backgroundColor: colors.primary,
+    borderBottomLeftRadius: borderRadius.xl,
+    borderBottomRightRadius: borderRadius.xl,
+  },
+  headerContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingBottom: 16,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+  },
+  headerLeft: {
+    flex: 1,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: padding.base,
   },
   title: {
-    fontSize: 28,
+    fontSize: typography.fontSize['2xl'],
     fontWeight: '700',
-    color: '#333',
+    color: colors.white,
+    marginBottom: padding.sm,
   },
-  addButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#007AFF',
+  subtitle: {
+    fontSize: typography.fontSize.sm,
+    color: 'rgba(255,255,255,0.85)',
+    fontWeight: '500',
+  },
+  viewToggle: {
+    width: 40,
+    height: 40,
+    borderRadius: borderRadius.full,
+    backgroundColor: 'rgba(255,255,255,0.25)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  addButtonText: {
-    fontSize: 24,
-    color: '#fff',
-    fontWeight: '600',
+  addButton: {
+    width: 40,
+    height: 40,
+    borderRadius: borderRadius.full,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   loadingText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#666',
+    marginTop: padding.base,
+    fontSize: typography.fontSize.base,
+    color: colors.textSecondary,
     fontWeight: '500',
   },
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: padding.xl,
   },
   emptyTitle: {
-    fontSize: 20,
+    fontSize: typography.fontSize.xl,
     fontWeight: '700',
-    color: '#333',
-    marginBottom: 8,
+    color: colors.textPrimary,
+    marginBottom: padding.sm,
     textAlign: 'center',
   },
   emptyDescription: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: typography.fontSize.sm,
+    color: colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: padding.xl,
     lineHeight: 20,
   },
   emptyButton: {
@@ -260,23 +311,32 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: padding.xl,
   },
   errorTitle: {
-    fontSize: 18,
+    fontSize: typography.fontSize.lg,
     fontWeight: '700',
-    color: '#ff4444',
-    marginBottom: 8,
+    color: colors.error,
+    marginBottom: padding.sm,
     textAlign: 'center',
   },
   errorDescription: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: typography.fontSize.sm,
+    color: colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: padding.xl,
     lineHeight: 20,
   },
   retryButton: {
     width: '100%',
+  },
+  listContent: {
+    paddingVertical: padding.lg,
+    paddingHorizontal: padding.lg,
+  },
+  gridWrapper: {
+    gap: padding.lg,
+    paddingHorizontal: padding.lg,
+    justifyContent: 'space-between',
   },
 });
